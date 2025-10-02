@@ -1,174 +1,147 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="cantor">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>On Cantor’s Infinity — Proofs, Diagrams, and Reverberations</title>
-<meta name="description" content="Cantor’s diagonal argument, uncountability of the reals, Cantor–Bernstein–Schröder, and the Well-Ordering Principle (via AC), with diagrams.">
-<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
+<title>Cantor’s Infinity — cantor.plnt.earth</title>
+<meta name="description" content="Cantor’s diagonal, power-set theorem, uncountability of the reals, Cantor–Bernstein–Schröder, and the well-ordering thread. Single-file HTML with inline SVG diagrams and shared mini-site nav.">
 <style>
   :root{
     --bg:#0B0F19; --ink:#E6EAF2; --muted:#94A3B8; --line:rgba(255,255,255,.12);
-    --card:#0F1524; --accent:#A4E8FF; --accent2:#7dd3fc; --warn:#fca5a5;
+    --card:#0F1524; --accent:#A4E8FF; --accent2:#7dd3fc; --warn:#fca5a5; --ok:#86efac; --note:#fde68a;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji"}
-  a{color:var(--accent)}
-  header{position:sticky;top:0;background:linear-gradient(180deg,rgba(11,15,25,.95),rgba(11,15,25,.7) 60%,rgba(11,15,25,0));backdrop-filter:blur(6px);z-index:10;border-bottom:1px solid var(--line)}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial}
+  a{color:var(--accent);text-decoration:none}
+
+  /* Mini-site top nav */
+  .sitebar{position:sticky;top:0;z-index:20;background:rgba(11,15,25,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .sitebar .wrap{display:flex;align-items:center;justify-content:space-between;padding:10px 20px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#A4E8FF,#7dd3fc)}
+  nav ul{display:flex;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+  nav a{display:inline-block;padding:8px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
+  nav a:hover{background:rgba(164,232,255,.08)}
+  nav a.active{background:rgba(164,232,255,.14);border-color:rgba(164,232,255,.35)}
+
   .wrap{max-width:900px;margin:0 auto;padding:20px}
-  .title{margin:6px 0 2px;font-weight:800;letter-spacing:.2px;font-size:28px}
-  .subtitle{margin:0;color:var(--muted)}
-  .meta{margin:8px 0 0;color:var(--muted);font-size:14px}
-  main{padding:24px 0}
+  header .title{font-size:28px;font-weight:800}
+  header .subtitle{color:var(--muted);margin:4px 0}
+  header .meta{font-size:14px;color:var(--muted)}
+  .comet{height:6px;background:linear-gradient(90deg,rgba(164,232,255,.25),rgba(125,211,252,.05) 70%,transparent)}
+
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
   h2{margin:22px 0 10px 0;font-size:22px}
   h3{margin:18px 0 8px 0;font-size:18px}
-  .rule{height:1px;background:var(--line);margin:12px 0}
-  .kws{color:var(--muted);font-size:14px}
   .theorem{background:#0c182e;border:1px solid #10203e;border-radius:10px;padding:14px}
-  .proof{border-left:3px solid var(--accent2);padding:8px 12px;margin:8px 0;background:rgba(125,211,252,.06)}
-  .remark{color:#7dd3fc;font-style:italic}
-  .toc a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);border:1px solid var(--line);margin:6px 0}
-  .toc a:hover{background:rgba(164,232,255,.06)}
+  .proof{border-left:3px solid var(--accent);padding:8px 12px;background:rgba(164,232,255,.06);margin:10px 0}
+  .remark{color:#7dd3fc;font-style:italic;margin-top:8px}
   .fig{background:#0b1426;border:1px solid #132243;border-radius:12px;padding:14px;margin:12px 0}
-  .fig .cap{color:var(--muted);font-size:14px;margin-top:8px}
+  .fig .cap{color:var(--muted);font-size:13px;margin-top:6px}
+  .list{margin:.2rem 0 0 1rem}
   footer{color:var(--muted);font-size:14px;padding:28px 0;border-top:1px solid var(--line)}
-  /* comet motif bar */
-  .comet{position:relative;height:8px;background:linear-gradient(90deg,rgba(164,232,255,.2),rgba(125,211,252,.05) 60%,transparent)}
-  .comet:after{content:"";position:absolute;right:0;top:-6px;width:10px;height:10px;border-radius:50%;background:#e6f6ff;box-shadow:-50px 8px 0 0 rgba(164,232,255,.22), -90px 16px 0 0 rgba(164,232,255,.13)}
-  /* print to PDF */
+
   @media print {
-    header,.toc,.comet{display:none !important}
+    .sitebar,.comet{display:none!important}
     body{background:#fff;color:#000}
-    .card,.fig{border:1px solid #ddd;background:#fff;break-inside:avoid}
+    .card,.fig{border:1px solid #ccc;background:#fff;break-inside:avoid}
     a{color:#000;text-decoration:none}
   }
 </style>
 </head>
 <body>
+
+<!-- Top Nav -->
+<div class="sitebar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span><span>PLNT • Infinity</span></div>
+    <nav aria-label="Site">
+      <ul>
+        <!-- EDIT these hrefs to your real domains/paths -->
+        <li><a id="nav-cantor" href="https://cantor.plnt.earth/">Cantor Infinity</a></li>
+        <li><a id="nav-choice" href="https://choice.plnt.earth/">Axiom of Choice</a></li>
+        <li><a id="nav-banach" href="https://banach.plnt.earth/">Banach–Tarski</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
 <header>
   <div class="wrap">
-    <div class="title">On Cantor’s Infinity</div>
-    <p class="subtitle">Proofs, Diagrams, and Reverberations — <span style="opacity:.9">foundational credit to Georg Cantor</span></p>
-    <p class="meta">Author: Tristan White • Date: October 1, 2025</p>
+    <div class="title">Cantor’s Infinity</div>
+    <p class="subtitle">Diagonal arguments, power sets, and the stratified sizes of infinity</p>
+    <p class="meta">cantor.plnt.earth — October 2025</p>
     <div class="comet"></div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="card">
-    <h2 id="abstract">Abstract</h2>
-    <p>We present core results in Cantorian set theory: Cantor’s Theorem (<em>no set surjects onto its power set</em>), the uncountability of the reals (via diagonalization), the Cantor–Bernstein–Schröder theorem (mutual injections imply a bijection), and the Well-Ordering Principle (equivalent to the Axiom of Choice). Cantor receives credit for the mathematics; any speculative framing or stylistic presentation is the author’s responsibility.</p>
-    <p class="kws"><strong>Keywords:</strong> Cantor, diagonal argument, cardinality, Cantor–Bernstein–Schröder, Well-Ordering, Axiom of Choice (AC), ZFC</p>
+    <h2>Abstract</h2>
+    <p>Cantor proved that no set can be put in bijection with its power set and that the real numbers are uncountable. This page presents the diagonal method, the power-set theorem, the Cantor–Bernstein–Schröder (CBS) theorem, and the link to the Well-Ordering Theorem (via AC).</p>
   </section>
 
-  <section class="card toc">
+  <section class="card">
     <h2>Contents</h2>
-    <a href="#background">1. Background & Notation</a>
-    <a href="#cantor-theorem">2. Cantor’s Theorem on Power Sets</a>
-    <a href="#uncountable-reals">3. Uncountability of the Real Numbers</a>
-    <a href="#cbs">4. Cantor–Bernstein–Schröder</a>
-    <a href="#well-ordering">5. The Well-Ordering Principle (via AC)</a>
-    <a href="#risks">6. Risks & Reverberations</a>
-    <a href="#conclusion">7. Conclusion</a>
-    <a href="#refs">References</a>
+    <ul class="list">
+      <li><a href="#power">1. Power-Set Theorem</a></li>
+      <li><a href="#uncountable">2. Uncountability of &Ropf;</a></li>
+      <li><a href="#cbs">3. Cantor–Bernstein–Schröder</a></li>
+      <li><a href="#well-ordering">4. Well-Ordering Thread</a></li>
+      <li><a href="#refs">References</a></li>
+    </ul>
   </section>
 
-  <section id="background" class="card">
-    <h2>1. Background & Notation</h2>
-    <p>We work in classical first-order set theory (ZFC) unless stated otherwise. For a set <em>A</em>, <em>𝒫(A)</em> is its power set. A function <em>f: A → B</em> is injective if distinct inputs have distinct images, surjective if every element of <em>B</em> is hit, and bijective if both. We write <em>|A|</em> for cardinality.</p>
+  <section id="power" class="card">
+    <h2>1. Power-Set Theorem</h2>
+    <div class="theorem"><strong>Cantor’s Theorem.</strong> For every set A, there is no surjection A → 𝒫(A). Hence |A| &lt; |𝒫(A)|.</div>
+    <div class="proof"><strong>Proof.</strong> Assume f: A → 𝒫(A) is surjective. Let B = {x ∈ A : x ∉ f(x)}. For b with f(b)=B, if b ∈ B then b ∉ f(b)=B; if b ∉ B then b ∈ f(b)=B. Contradiction. ∎</div>
   </section>
 
-  <section id="cantor-theorem" class="card">
-    <h2>2. Cantor’s Theorem on Power Sets</h2>
-    <div class="theorem"><strong>Theorem 1 (Cantor).</strong> For every set <em>A</em>, there is no surjection <em>A → 𝒫(A)</em>. Hence <em>|A| &lt; |𝒫(A)|</em>.</div>
-    <div class="proof"><strong>Proof.</strong> Suppose <em>f: A → 𝒫(A)</em> is surjective. Define <em>B = { x ∈ A : x ∉ f(x) }</em>. For some <em>b ∈ A</em>, <em>f(b)=B</em>. If <em>b ∈ B</em> then <em>b ∉ f(b)=B</em>, contradiction. If <em>b ∉ B</em> then <em>b ∈ f(b)=B</em>, contradiction. Thus no surjection exists and <em>|A| &lt; |𝒫(A)|</em>. ∎</div>
-    <p class="remark">Corollary: There is no largest infinity; iterating 𝒫 yields a strictly increasing hierarchy.</p>
-  </section>
+  <section id="uncountable" class="card">
+    <h2>2. Uncountability of &Ropf;</h2>
+    <div class="theorem"><strong>Theorem.</strong> |&Ropf;| = |𝒫(&Nopf;)| &gt; |&Nopf;|.</div>
+    <div class="proof"><strong>Sketch.</strong> List binary expansions; flip the n-th digit of the n-th row to form a new sequence; it differs from every listed one at position n. ∎</div>
 
-  <section id="uncountable-reals" class="card">
-    <h2>3. Uncountability of the Real Numbers</h2>
-    <div class="theorem"><strong>Theorem 2.</strong> <em>ℝ</em> is uncountable; indeed <em>|ℝ| = |𝒫(ℕ)| &gt; |ℕ|</em>.</div>
-    <div class="proof"><strong>Proof (Sketch).</strong> Suppose <em>ℝ</em> were countable and listed by infinite binary strings. Flip the <em>n</em>-th digit of the <em>n</em>-th string to form a new sequence. It differs from every listed string at position <em>n</em>, so it’s not in the list. Contradiction. ∎</div>
-
-    <div class="fig">
-      <!-- Inline SVG: Cantor's diagonal grid -->
-      <svg viewBox="0 0 420 230" width="100%" aria-label="Cantor's diagonal grid">
-        <rect x="0" y="0" width="420" height="230" fill="#081124" rx="10" />
-        <!-- grid -->
-        <g fill="none" stroke="#3b516b" stroke-width="1">
-          <!-- 5x5 cells -->
-          <script type="application/ecmascript"><![CDATA[
-            // (no-op for static svg; left intentionally blank — no console output)
-          ]]></script>
+    <div class="fig" aria-label="Cantor diagonal">
+      <svg viewBox="0 0 420 230" width="100%" role="img">
+        <rect x="0" y="0" width="420" height="230" fill="#081124" rx="10"/>
+        <!-- grid (5x5) -->
+        <g font-size="11" fill="#cde3ff" text-anchor="middle">
+          <!-- rows -->
+          <g>
+            <!-- R0 -->
+            <rect x="30" y="30" width="60" height="32" fill="none" stroke="#4a688a"/><text x="60" y="51">0/1</text>
+            <rect x="90" y="30" width="60" height="32" fill="none" stroke="#4a688a"/><text x="120" y="51">0/1</text>
+            <rect x="150" y="30" width="60" height="32" fill="none" stroke="#4a688a"/><text x="180" y="51">0/1</text>
+            <rect x="210" y="30" width="60" height="32" fill="none" stroke="#4a688a"/><text x="240" y="51">0/1</text>
+            <rect x="270" y="30" width="60" height="32" fill="none" stroke="#4a688a"/><text x="300" y="51">0/1</text>
+            <!-- R1 -->
+            <rect x="30" y="62" width="60" height="32" fill="none" stroke="#4a688a"/><text x="60" y="83">0/1</text>
+            <rect x="90" y="62" width="60" height="32" fill="none" stroke="#4a688a"/><text x="120" y="83">0/1</text>
+            <rect x="150" y="62" width="60" height="32" fill="none" stroke="#4a688a"/><text x="180" y="83">0/1</text>
+            <rect x="210" y="62" width="60" height="32" fill="none" stroke="#4a688a"/><text x="240" y="83">0/1</text>
+            <rect x="270" y="62" width="60" height="32" fill="none" stroke="#4a688a"/><text x="300" y="83">0/1</text>
+            <!-- R2 -->
+            <rect x="30" y="94" width="60" height="32" fill="none" stroke="#4a688a"/><text x="60" y="115">0/1</text>
+            <rect x="90" y="94" width="60" height="32" fill="none" stroke="#4a688a"/><text x="120" y="115">0/1</text>
+            <rect x="150" y="94" width="60" height="32" fill="none" stroke="#4a688a"/><text x="180" y="115">0/1</text>
+            <rect x="210" y="94" width="60" height="32" fill="none" stroke="#4a688a"/><text x="240" y="115">0/1</text>
+            <rect x="270" y="94" width="60" height="32" fill="none" stroke="#4a688a"/><text x="300" y="115">0/1</text>
+            <!-- R3 -->
+            <rect x="30" y="126" width="60" height="32" fill="none" stroke="#4a688a"/><text x="60" y="147">0/1</text>
+            <rect x="90" y="126" width="60" height="32" fill="none" stroke="#4a688a"/><text x="120" y="147">0/1</text>
+            <rect x="150" y="126" width="60" height="32" fill="none" stroke="#4a688a"/><text x="180" y="147">0/1</text>
+            <rect x="210" y="126" width="60" height="32" fill="none" stroke="#4a688a"/><text x="240" y="147">0/1</text>
+            <rect x="270" y="126" width="60" height="32" fill="none" stroke="#4a688a"/><text x="300" y="147">0/1</text>
+            <!-- R4 -->
+            <rect x="30" y="158" width="60" height="32" fill="none" stroke="#4a688a"/><text x="60" y="179">0/1</text>
+            <rect x="90" y="158" width="60" height="32" fill="none" stroke="#4a688a"/><text x="120" y="179">0/1</text>
+            <rect x="150" y="158" width="60" height="32" fill="none" stroke="#4a688a"/><text x="180" y="179">0/1</text>
+            <rect x="210" y="158" width="60" height="32" fill="none" stroke="#4a688a"/><text x="240" y="179">0/1</text>
+            <rect x="270" y="158" width="60" height="32" fill="none" stroke="#4a688a"/><text x="300" y="179">0/1</text>
+          </g>
         </g>
-        <!-- cells & labels -->
-        <g font-size="11" fill="#cde3ff" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Helvetica, Arial">
-          <!-- Draw boxes and 0/1 labels -->
-          <!-- rows i, cols j -->
-          <!-- Using manual placement to keep it self-contained -->
-          <!-- Row 0 -->
-          <rect x="30" y="30" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="60" y="51">0/1</text>
-          <rect x="90" y="30" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="120" y="51">0/1</text>
-          <rect x="150" y="30" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="180" y="51">0/1</text>
-          <rect x="210" y="30" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="240" y="51">0/1</text>
-          <rect x="270" y="30" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="300" y="51">0/1</text>
-
-          <!-- Row 1 -->
-          <rect x="30" y="62" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="60" y="83">0/1</text>
-          <rect x="90" y="62" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="120" y="83">0/1</text>
-          <rect x="150" y="62" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="180" y="83">0/1</text>
-          <rect x="210" y="62" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="240" y="83">0/1</text>
-          <rect x="270" y="62" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="300" y="83">0/1</text>
-
-          <!-- Row 2 -->
-          <rect x="30" y="94" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="60" y="115">0/1</text>
-          <rect x="90" y="94" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="120" y="115">0/1</text>
-          <rect x="150" y="94" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="180" y="115">0/1</text>
-          <rect x="210" y="94" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="240" y="115">0/1</text>
-          <rect x="270" y="94" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="300" y="115">0/1</text>
-
-          <!-- Row 3 -->
-          <rect x="30" y="126" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="60" y="147">0/1</text>
-          <rect x="90" y="126" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="120" y="147">0/1</text>
-          <rect x="150" y="126" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="180" y="147">0/1</text>
-          <rect x="210" y="126" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="240" y="147">0/1</text>
-          <rect x="270" y="126" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="300" y="147">0/1</text>
-
-          <!-- Row 4 -->
-          <rect x="30" y="158" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="60" y="179">0/1</text>
-          <rect x="90" y="158" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="120" y="179">0/1</text>
-          <rect x="150" y="158" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="180" y="179">0/1</text>
-          <rect x="210" y="158" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="240" y="179">0/1</text>
-          <rect x="270" y="158" width="60" height="32" fill="none" stroke="#4a688a"/>
-          <text x="300" y="179">0/1</text>
-        </g>
-        <!-- diagonal highlight -->
         <g stroke="#fca5a5" stroke-width="3">
           <line x1="30" y1="30" x2="90" y2="62"/>
           <line x1="90" y1="62" x2="150" y2="94"/>
@@ -176,87 +149,43 @@
           <line x1="210" y1="126" x2="270" y2="158"/>
           <line x1="270" y1="158" x2="330" y2="190"/>
         </g>
-        <text x="210" y="214" fill="#9fb7d3" font-size="12" text-anchor="middle">Cantor’s diagonal: flip the highlighted digits</text>
+        <text x="210" y="214" fill="#9fb7d3" font-size="12" text-anchor="middle">Flip diagonal digits → new sequence not in the list</text>
       </svg>
-      <div class="cap">Figure 1 — Cantor’s diagonal construction on a toy 5×5 grid of binary expansions.</div>
+      <div class="cap">Figure — Cantor’s diagonal on a toy 5×5 grid.</div>
     </div>
   </section>
 
   <section id="cbs" class="card">
-    <h2>4. Cantor–Bernstein–Schröder</h2>
-    <div class="theorem"><strong>Theorem 3 (CBS).</strong> If there are injections <em>f: A → B</em> and <em>g: B → A</em>, then <em>|A| = |B|</em> (there is a bijection).</div>
-    <div class="proof"><strong>Proof (Sketch).</strong> Partition <em>A</em> into disjoint chains along the directed edges induced by <em>f</em> and <em>g</em>. Pair elements along these chains to define a bijection between <em>A</em> and <em>B</em>. ∎</div>
-
-    <div class="fig">
-      <!-- Inline SVG: chain diagram -->
-      <svg viewBox="0 0 460 170" width="100%" aria-label="CBS chains diagram">
-        <rect x="0" y="0" width="460" height="170" fill="#081124" rx="10" />
-        <!-- A nodes -->
-        <g fill="none" stroke="#7aa2ff" stroke-width="2">
-          <circle cx="80" cy="40" r="12"/><circle cx="80" cy="80" r="12"/><circle cx="80" cy="120" r="12"/><circle cx="80" cy="160" r="12"/>
-        </g>
-        <g fill="#cde3ff" font-size="11" text-anchor="middle">
-          <text x="80" y="44">A1</text><text x="80" y="84">A2</text><text x="80" y="124">A3</text><text x="80" y="164">A4</text>
-        </g>
-        <!-- B nodes -->
-        <g fill="none" stroke="#7ef9a9" stroke-width="2">
-          <circle cx="230" cy="40" r="12"/><circle cx="230" cy="80" r="12"/><circle cx="230" cy="120" r="12"/><circle cx="230" cy="160" r="12"/>
-        </g>
-        <g fill="#ccffe0" font-size="11" text-anchor="middle">
-          <text x="230" y="44">B1</text><text x="230" y="84">B2</text><text x="230" y="124">B3</text><text x="230" y="164">B4</text>
-        </g>
-        <!-- f: A→B (blue) -->
-        <g stroke="#7aa2ff" stroke-width="2">
-          <line x1="92" y1="40" x2="218" y2="40"/>
-          <line x1="92" y1="80" x2="218" y2="80"/>
-          <line x1="92" y1="120" x2="218" y2="120"/>
-          <line x1="92" y1="160" x2="218" y2="160"/>
-        </g>
-        <!-- g: B→A (green, shifted) -->
-        <g stroke="#7ef9a9" stroke-width="2">
-          <line x1="218" y1="40" x2="92" y2="80"/>
-          <line x1="218" y1="80" x2="92" y2="120"/>
-          <line x1="218" y1="120" x2="92" y2="160"/>
-        </g>
-        <text x="230" y="20" fill="#9fb7d3" font-size="12" text-anchor="middle">Chains under f (blue) and g (green)</text>
-      </svg>
-      <div class="cap">Figure 2 — Visual intuition for the chain decomposition used in CBS.</div>
-    </div>
+    <h2>3. Cantor–Bernstein–Schröder</h2>
+    <div class="theorem"><strong>CBS.</strong> If there are injections f: A → B and g: B → A, then |A| = |B| (there is a bijection).</div>
+    <div class="proof"><strong>Sketch.</strong> Decompose into chains under f and g; pair elements along chains to build a bijection. ∎</div>
   </section>
 
   <section id="well-ordering" class="card">
-    <h2>5. The Well-Ordering Principle (via AC)</h2>
-    <div class="theorem"><strong>Theorem 4 (Cantor–Zermelo).</strong> Every set can be well-ordered.</div>
-    <div class="proof"><strong>Sketch (via Axiom of Choice).</strong> AC allows choosing one element from each nonempty subset. Using transfinite recursion, “choose the next” element to build a well-order. Over ZF, this is equivalent to AC. ∎</div>
-    <p class="remark">Implication: <em>ℝ</em> can be well-ordered in ZFC, though no explicit definable well-ordering of <em>ℝ</em> is known without additional assumptions.</p>
-  </section>
-
-  <section id="risks" class="card">
-    <h2>6. Risks & Reverberations</h2>
-    <p>Cantor’s diagonal separates infinities and forces an infinite hierarchy. Formal paradoxes in naive set theory led to axiomatic defenses (ZF/ZFC). Acceptance of completed infinities and AC carries philosophical risk, but within classical foundations these results stand and power modern mathematics.</p>
-  </section>
-
-  <section id="conclusion" class="card">
-    <h2>7. Conclusion</h2>
-    <p>Infinity is not singular but stratified: <em>|A| &lt; |𝒫(A)|</em> iterates without end; <em>ℝ</em> is uncountable; mutual injections give equality of size; AC yields well-orders. Cantor gets the credit for the mathematics; I’ll take the risk for interpretation and presentation.</p>
+    <h2>4. Well-Ordering Thread</h2>
+    <p>Cantor conjectured that every set can be well-ordered; Zermelo proved it using the Axiom of Choice (AC). In ZFC this is equivalent to AC. No explicit well-order of &Ropf; is known in ZFC.</p>
+    <p class="remark">See the <a href="https://choice.plnt.earth/">Axiom of Choice</a> page for equivalences (Zorn’s Lemma, Tychonoff) and consequences (Banach–Tarski).</p>
   </section>
 
   <section id="refs" class="card">
     <h2>References</h2>
-    <ul>
-      <li>G. Cantor, <em>Beiträge zur Begründung der transfiniten Mengenlehre</em> (1895–97).</li>
-      <li>E. Zermelo, “Beweis, dass jede Menge wohlgeordnet werden kann” (1904).</li>
-      <li>F. Bernstein, “Untersuchungen aus der Mengenlehre” (1901); E. Schröder (1898).</li>
-      <li>K. Gödel, <em>The Consistency of the Axiom of Choice and of the GCH</em> (1940).</li>
-      <li>K. Devlin, <em>The Joy of Sets</em>; D. Hilbert, “On the Infinite”.</li>
+    <ul class="list">
+      <li>Cantor, G. (1895–97) <em>Beiträge zur Begründung der transfiniten Mengenlehre</em>.</li>
+      <li>Devlin, K. <em>The Joy of Sets</em>.</li>
+      <li>Jech, T. <em>Set Theory</em>.</li>
     </ul>
   </section>
 
   <footer>
-    <div class="wrap">
-      © 2025 Tristan White — mathematical credit to Georg Cantor. Single-file HTML. No trackers. Print for PDF.
-    </div>
+    <div class="wrap">© 2025 Tristan White — PLNT • Infinity mini-site. Single-file HTML. No trackers.</div>
   </footer>
 </main>
+
+<script>
+  (function(){
+    var el = document.getElementById('nav-cantor');
+    if(el){ el.classList.add('active'); el.setAttribute('aria-current','page'); }
+  })();
+</script>
 </body>
 </html>
